@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
+using UnityEngine.Rendering;
 
 public class PlayerSwitcher : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class PlayerSwitcher : MonoBehaviour
     [SerializeField] private SpiritInputReader spiritInput;
     [SerializeField] private SpiritMovement spiritMovement;
     [SerializeField] private CinemachineCamera spiritCamera;
+    [SerializeField] private Volume spiritGlobalVolume;
 
     [Header("Camera Priority")]
     [SerializeField] private int activePriority = 20;
@@ -53,6 +55,8 @@ public class PlayerSwitcher : MonoBehaviour
     private void SwitchToJodie()
     {
         controllingSpirit = false;
+        if (spiritGlobalVolume != null)
+            spiritGlobalVolume.enabled = false;
 
         spiritMovement.SetAtPlayer(jodieMovement.transform);
 
@@ -69,6 +73,8 @@ public class PlayerSwitcher : MonoBehaviour
     private void SwitchToSpirit()
     {
         controllingSpirit = true;
+        if (spiritGlobalVolume != null)
+            spiritGlobalVolume.enabled = true;
 
         spiritMovement.SetAtPlayer(jodieMovement.transform);
 

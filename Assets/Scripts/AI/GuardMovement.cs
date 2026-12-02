@@ -13,6 +13,9 @@ public class GuardMovement : MonoBehaviour
     [SerializeField] private float alertSpeed = 4f;
 
     private NavMeshAgent agent;
+    private Animator animator;
+    private bool hasRunningParameter;
+    private static readonly int IsRunningParameter = Animator.StringToHash("IsRunning");
     public bool HasReachedDestination =>
     !agent.pathPending &&
     agent.remainingDistance <= agent.stoppingDistance;
@@ -20,11 +23,34 @@ public class GuardMovement : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>();
+
+        if (animator != null)
+        {
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.nameHash == IsRunningParameter && parameter.type == AnimatorControllerParameterType.Bool)
+                {
+                    hasRunningParameter = true;
+                    break;
+                }
+            }
+        }
     }
 
     private void Update()
     {
         UpdateMovement();
+        UpdateAnimation();
+    }
+
+    private void UpdateAnimation()
+    {
+        if (animator == null || !hasRunningParameter)
+            return;
+
+        bool isRunning = !agent.isStopped && agent.velocity.sqrMagnitude > 0.04f;
+        animator.SetBool(IsRunningParameter, isRunning);
     }
 
     
